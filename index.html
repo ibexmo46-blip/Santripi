@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>SantriPi – MVP Hackathon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f6f7fb; margin:0; }
+    header { background:#1e7f5c; color:#fff; padding:16px; text-align:center; }
+    .container { padding:16px; }
+    .card { background:#fff; border-radius:8px; padding:16px; margin-bottom:12px; box-shadow:0 2px 6px rgba(0,0,0,.08);}
+    button { background:#1e7f5c; color:#fff; border:none; padding:12px 16px; border-radius:6px; cursor:pointer; }
+    button.secondary { background:#eaeaea; color:#333; }
+    .hidden { display:none; }
+    small { color:#666; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>🕌 SantriPi</h2>
+  <p>Belajar Islam • Pi Network</p>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h3>Login Pi Network</h3>
+    <button onclick="loginPi()">Login dengan Pi</button>
+    <p id="userInfo"></p>
+  </div>
+
+  <div id="menu" class="hidden">
+    <div class="card">
+      <h3>📖 Belajar Ngaji</h3>
+      <p>Materi dasar Iqra & Tajwid</p>
+      <button class="secondary">Buka Materi</button>
+    </div>
+
+    <div class="card">
+      <h3>🎓 Kelas Islami Premium</h3>
+      <p>Buka kelas fiqih & akhlak</p>
+      <button onclick="payClass()">Bayar Kelas (Pi)</button>
+    </div>
+
+    <div class="card">
+      <h3>💖 Donasi Ustadz</h3>
+      <p>Donasi sukarela tanpa janji profit</p>
+      <button onclick="donate()">Donasi Pi</button>
+    </div>
+  </div>
+
+  <small>*Mode Sandbox – untuk Hackathon*</small>
+</div>
+
+<script>
+  // INIT PI SDK (SANDBOX)
+  Pi.init({ version: "2.0", sandbox: true });
+
+  let currentUser = null;
+
+  function loginPi() {
+    Pi.authenticate(['username'], function(auth) {
+      currentUser = auth.user;
+      document.getElementById('userInfo').innerText =
+        "Login sebagai: " + currentUser.username;
+      document.getElementById('menu').classList.remove('hidden');
+    }, function(error) {
+      alert("Login gagal");
+      console.error(error);
+    });
+  }
+
+  function payClass() {
+    Pi.createPayment({
+      amount: 1,
+      memo: "Kelas Islami Premium – SantriPi",
+      metadata: { type: "kelas_premium" }
+    }, {
+      onReadyForServerApproval: function(paymentId) {
+        console.log("Payment ID:", paymentId);
+        alert("Pembayaran dibuat (sandbox)");
+      },
+      onReadyForServerCompletion: function(paymentId, txid) {
+        alert("Pembayaran selesai (sandbox)");
+      },
+      onCancel: function(paymentId) {
+        alert("Pembayaran dibatalkan");
+      },
+      onError: function(error, payment) {
+        console.error(error);
+        alert("Error pembayaran");
+      }
+    });
+  }
+
+  function donate() {
+    Pi.createPayment({
+      amount: 0.5,
+      memo: "Donasi Ustadz – SantriPi",
+      metadata: { type: "donasi" }
+    }, {
+      onReadyForServerApproval: function(paymentId) {
+        alert("Donasi dibuat (sandbox)");
+      },
+      onReadyForServerCompletion: function(paymentId, txid) {
+        alert("Donasi berhasil (sandbox)");
+      },
+      onCancel: function(paymentId) {
+        alert("Donasi dibatalkan");
+      },
+      onError: function(error, payment) {
+        alert("Error donasi");
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
